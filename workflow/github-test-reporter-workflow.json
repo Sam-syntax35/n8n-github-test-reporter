@@ -1,0 +1,175 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "Sam-syntax35",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "n8n-",
+          "mode": "list",
+          "cachedResultName": "n8n-",
+          "cachedResultUrl": "https://github.com/Sam-syntax35/n8n-"
+        },
+        "events": [
+          "push"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "88dd1b8c-e673-4cbb-bb3e-03b8affe340a",
+      "name": "Github Trigger",
+      "webhookId": "fd9a4536-3e24-4311-a572-ba09b6864bba",
+      "credentials": {
+        "githubApi": {
+          "id": "L2vkZtMtdhe4Vor0",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "rm -rf n8n- && git clone https://github.com/Sam-syntax35/n8n-.git && cd n8n- && npm install --include=dev && npm run test"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        320,
+        64
+      ],
+      "id": "6ddffb24-26fe-4bd6-aeb2-04e780ab3b35",
+      "name": "Execute Command",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\ncurrently you are testing an express server,whatever the output just read it and output a html for email,no need to write any instruction or anything ,you are writing an email for developers.\n\nwhat you write will be directly send to the user,no need  to left any placeholders.\n\nthis is the output from the test{{ $json.stderr }}{{ $json.error }}\n\nand now write html for email.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        656,
+        80
+      ],
+      "id": "737da638-619d-4a01-8bd7-b4e06caa5443",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        640,
+        288
+      ],
+      "id": "b1806560-c5ba-4a44-98e0-663563162795",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "CS3Pv3iIFomDpPF5",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "leosharma317305@gmail.com",
+        "toEmail": "leosharma317305@gmail.com",
+        "subject": "express server test results",
+        "html": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1008,
+        80
+      ],
+      "id": "3ecfcf99-9dd7-467b-8143-5d03b87f4d1e",
+      "name": "Send an Email",
+      "webhookId": "56060c3b-c8f6-43b6-9e24-8f48cddb8bc4",
+      "credentials": {
+        "smtp": {
+          "id": "uH8cej5mSMqCueqc",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Github Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "eef55d25-ffa4-4e9d-bc49-67c24070dd8e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ecb2b912972e498ca817e22f6068ab2b836748f73859cd06328b4d57e4eb515b"
+  },
+  "nodeGroups": [],
+  "id": "9sBTZ6qnnhN0QB38",
+  "tags": []
+}
